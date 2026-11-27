@@ -1,6 +1,7 @@
 
 -- PREDICTIVE FACE LOCK V3
 -- F maintenu = tracking predictif
+-- Y = activer / desactiver le tracking
 -- Mode fixe : NEUTRAL (74 ms)
 -- Rotation predictive : 180 degres maximum
 
@@ -24,6 +25,7 @@ local CONFIG = {
     MaxAngle = 180
 }
 
+local enabled = true
 local holding = false
 local savedHumanoid = nil
 local savedAutoRotate = nil
@@ -96,8 +98,16 @@ connect(UIS.InputBegan, function(input, processed)
         return
     end
 
+    if input.KeyCode == Enum.KeyCode.Y then
+        enabled = not enabled
+        if not enabled then
+            restore()
+        end
+        return
+    end
+
     -- F : tracking maintenu
-    if input.KeyCode == Enum.KeyCode.F and not holding then
+    if enabled and input.KeyCode == Enum.KeyCode.F and not holding then
         holding = true
 
         local _, humanoid = getParts()
@@ -178,7 +188,7 @@ RunService:BindToRenderStep(
     renderName,
     Enum.RenderPriority.Character.Value + 2,
     function()
-        if not holding then
+        if not enabled or not holding then
             return
         end
 
